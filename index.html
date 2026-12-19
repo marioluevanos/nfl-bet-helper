@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NFL Bet Helper</title>
-<meta name="claude:search" content="A beginner-friendly pro football betting helper for a Las Vegas sportsbook trip. Open any game to see a prediction model built from season stats, home field, rest, quarterbacks, injuries and weather, with every bet simulated 20,000 times and rated Bet, Lean or Pass. Enter the week's spreads and totals to find teaser legs that cross key numbers, check a bet's price and expected value, size bets from a bankroll and keep a bet log. Tap-to-explain tips and a glossary cover terms like spread, total and moneyline. Includes a playbook on how the book works and when to bet. Looks like a turf-green scoreboard with chalk yard lines.">
+<meta name="claude:search" content="A beginner-friendly pro football betting helper for a Las Vegas sportsbook trip. Open any game to see a prediction model built from season stats, home field, rest, quarterbacks, injuries and weather, with every bet simulated 20,000 times and rated Bet, Lean or Pass. Enter the week's spreads and totals to find teaser legs that cross key numbers, check a bet's price and expected value, size bets from a budget and save tickets under My bets. Tap-to-explain tips and a glossary cover terms like spread, total and moneyline. A Learn tab covers betting basics and a trip plan; an icon tab bar sits at the bottom on phones. Looks like a turf-green scoreboard with chalk yard lines.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f5a36">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,8 +31,18 @@ header{background:var(--turf);color:var(--chalk);position:relative;overflow:hidd
 header .wrap{position:relative}
 header p{max-width:62ch;margin:.2em 0 1em;color:#d8e6dc}
 .nums{display:flex;gap:10% ;font-family:Oswald,sans-serif;font-size:13px;opacity:.55;letter-spacing:.02em;margin-bottom:10px}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{text-decoration:none;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav .nl{font-weight:700}nav .nd{font-size:13px;font-weight:400;opacity:.8;line-height:1.3}
+nav a{text-decoration:none;padding:12px;border-radius:14px;background:rgba(255,255,255,.12);min-height:44px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+@media(max-width:760px){
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;background:var(--turf2);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+ nav a{background:none;align-items:center;padding:6px 2px;border-radius:12px;color:#d8e6dc;min-height:56px;justify-content:center}
+ nav .nd{display:none}nav .nl{font-size:12px;font-weight:600}
+ nav a[aria-current=page]{background:rgba(255,255,255,.16)!important;color:#fff!important}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ header.band{padding-block:20px}header h1{font-size:30px}header .nums{display:none}
+}
 nav a[aria-current=page]{background:var(--chalk);color:var(--turf2)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pyl);outline-offset:2px}
 section[data-view]{display:none}section[data-view].on{display:block}
@@ -134,13 +144,13 @@ details.edit h4{margin:16px 0 0;font-size:15px}
  <div class="wrap">
   <div class="nums" aria-hidden="true"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span></div>
   <h1>Circa NFL betting helper</h1>
-  <p>New to betting? Open a game to see every bet you could make on it and play out a final score. Tap any orange <b>?</b> for a plain-English explanation.</p>
-  <nav id="nav">
-   <a href="#games">Games</a>
-   <a href="#board">Slate and teasers</a>
-   <a href="#check">Bet checker</a>
-   <a href="#bank">Bankroll and log</a>
-   <a href="#plan">Playbook</a>
+  <p>New to betting? Start with <b>Games</b>, or read <b>Learn</b> first. Tap any orange <b>?</b> for a plain-English explanation.</p>
+  <nav id="nav" aria-label="Main">
+   <a href="#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M12 5v14 M4 12h3 M17 12h3"/></svg><span class="nl">Games</span><span class="nd">Every bet on each game</span></a>
+   <a href="#bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 10h8 M8 14h8 M8 18h5"/></svg><span class="nl">My bets</span><span class="nd">Budget and tickets you placed</span></a>
+   <a href="#board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16 M17 4v16 M4 8l3-3 3 3 M14 16l3 3 3-3"/></svg><span class="nl">Teasers</span><span class="nd">Best 2-game combos, edit lines</span></a>
+   <a href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 7h6 M9 11h1 M14 11h1 M9 15h1 M14 15h1 M9 18h1 M14 18h1"/></svg><span class="nl">Odds math</span><span class="nd">Is this price worth it?</span></a>
+   <a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span class="nl">Learn</span><span class="nd">Betting basics and trip plan</span></a>
   </nav>
  </div>
 </header>
@@ -148,7 +158,7 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 <main>
 <!-- GAMES -->
 <section data-view="games" class="band"><div class="wrap">
- <h2>Pick a game</h2>
+ <h2>Games</h2>
  <p class="mut">Week 15. Tap a game to see every bet on it, what has to happen to win, and what it pays. Lines as of Saturday morning: check Circa's board before betting.</p>
  <div class="gcards" id="gcards"></div>
 </div></section>
@@ -158,25 +168,11 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 
 <!-- SLATE -->
 <section data-view="board" class="band"><div class="wrap">
+ <h2 data-t="teaser">Teasers</h2>
+ <p class="pl">A teaser combines two games and moves each line 6 points in your favor. Both must win. Below are this week's best candidates, then the lines they're based on.</p>
  <div class="grid" style="align-items:start">
-  <div style="grid-column:1/-1">
-   <h2>Week 15 slate</h2>
-   <p class="mut" id="slateNote">Week 15 market lines as of Saturday morning, Dec 19 (CBS Sports), kickoffs in Pacific time. Sources disagree on a few games and lines move, so overwrite each one with what Circa shows. Spread is the home team's line (negative = home favored).</p>
-   <p class="mut">Tap to learn: <span data-t="homespread">Home spread</span> · <span data-t="total">Total</span> · <span data-t="flags">Flags</span> · <span data-t="favorite">Favorite</span></p>
-   <div class="scroll">
-   <table class="stack" id="slate">
-    <thead><tr><th>Kickoff</th><th>Away</th><th>Home</th><th data-t="homespread">Home spread</th><th data-t="total">Total</th><th data-t="flags">Flags</th><th></th></tr></thead>
-    <tbody></tbody>
-   </table>
-   </div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-    <button id="addGame">Add game</button>
-    <button class="ghost" id="undoGame">Undo</button>
-    <button class="ghost" id="clearSlate">Clear slate</button>
-   </div>
-  </div>
   <div class="card">
-   <h3 data-t="teaser">Teaser finder (6-point, 2-team)</h3>
+   <h3>Best teaser picks</h3>
    <label for="tPrice" data-t="price">Circa's 2-team teaser price</label>
    <input id="tPrice" type="number" step="5" value="-120">
    <p class="mut" id="tBreak"></p>
@@ -191,13 +187,30 @@ details.edit h4{margin:16px 0 0;font-size:15px}
     <li>Pair two legs from different games. Bet them Friday to Sunday, once injury news has settled.</li>
    </ul>
   </div>
+  <div style="grid-column:1/-1;margin-top:12px">
+   <h2>This week's lines</h2>
+   <p>These are the numbers the whole app runs on. If Circa's board shows something different, change it here.</p>
+   <p class="mut" id="slateNote">Week 15 market lines as of Saturday morning, Dec 19 (CBS Sports), kickoffs in Pacific time. Sources disagree on a few games and lines move, so overwrite each one with what Circa shows. Spread is the home team's line (negative = home favored).</p>
+   <p class="mut">Tap to learn: <span data-t="homespread">Home spread</span> · <span data-t="total">Total</span> · <span data-t="flags">Flags</span> · <span data-t="favorite">Favorite</span></p>
+   <div class="scroll">
+   <table class="stack" id="slate">
+    <thead><tr><th>Kickoff</th><th>Away</th><th>Home</th><th data-t="homespread">Home spread</th><th data-t="total">Total</th><th data-t="flags">Flags</th><th></th></tr></thead>
+    <tbody></tbody>
+   </table>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button id="addGame">Add game</button>
+    <button class="ghost" id="undoGame">Undo</button>
+    <button class="ghost" id="clearSlate">Clear slate</button>
+   </div>
+  </div>
  </div>
 </div></section>
 
 <!-- CHECKER -->
 <section data-view="check" class="band"><div class="wrap">
- <h2>Bet checker</h2>
- <p class="mut">Type the two sides of any market. You get the bookmaker's cut, the fair price, and whether your own read makes it a bet.</p>
+ <h2>Odds math</h2>
+ <p class="pl">Saw a price on the board and not sure it's good? Type it here. You'll see how often it has to win to pay off, how much the book is charging, and whether a half point is worth buying.</p>
  <div class="grid">
   <div class="card">
    <div class="row">
@@ -235,23 +248,24 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 
 <!-- BANK -->
 <section data-view="bank" class="band"><div class="wrap">
- <h2>Bankroll and bet log</h2>
+ <h2>My bets</h2>
+ <p class="pl">Set how much you brought to bet with, and save every ticket you place. The app keeps score, tells you how much to bet each time, and warns you to stop if you're down too much.</p>
  <div class="grid">
   <div class="card">
    <div class="row">
-    <div><label for="bRoll" data-t="bankroll">Trip bankroll ($)</label><input id="bRoll" type="number" step="50" value="2000"></div>
-    <div><label for="bUnitPct" data-t="unit">Unit size (% of bankroll)</label><input id="bUnitPct" type="number" step="0.5" value="2"></div>
+    <div><label for="bRoll" data-t="bankroll">Money for betting this trip ($)</label><input id="bRoll" type="number" step="50" value="2000"></div>
+    <div><label for="bUnitPct" data-t="unit">Standard bet (% of that money)</label><input id="bUnitPct" type="number" step="0.5" value="2"></div>
    </div>
    <div class="row" style="margin-top:14px">
-    <div><div class="mut">1 unit</div><div class="big" id="bUnit">-</div></div>
-    <div><div class="mut">Now</div><div class="big" id="bNow">-</div></div>
+    <div><div class="mut" data-t="unit">Standard bet</div><div class="big" id="bUnit">-</div></div>
+    <div><div class="mut">You have now</div><div class="big" id="bNow">-</div></div>
     <div><div class="mut" data-t="net">Net</div><div class="big" id="bNet">-</div></div>
    </div>
    <p class="mut" id="bStats"></p>
    <p class="mut" id="bStore">Saving to this page's storage.</p>
   </div>
   <div class="card">
-   <h3>Log a ticket</h3>
+   <h3>Save a ticket</h3>
    <form id="betForm">
     <label for="fBet">Bet</label><input id="fBet" placeholder="Bills -2.5" required>
     <div class="row">
@@ -279,7 +293,7 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 
 <!-- PLAYBOOK -->
 <section data-view="plan" class="band"><div class="wrap">
- <h2>Betting basics in five minutes</h2>
+ <h2>Learn: betting basics in five minutes</h2>
  <p class="pl">Every NFL game has three main bets. Here they are on one real game this weekend: <b>Bears at Bills, Bills −3, total 56.5, Bills −156 / Bears +137</b>.</p>
  <div class="ex" style="margin:14px 0 24px">
   <div class="card"><h3 data-t="spread">Spread</h3><p>The Bills are giving 3 points. Bet the Bills and they must win by <b>4 or more</b>. Bet the Bears and you win if they win, or lose by 2 or less. Exactly 3 is a <b>push</b>: you get your money back.</p></div>
@@ -322,7 +336,7 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 
  <h3 style="margin-top:28px">House rules for yourself</h3>
  <ul class="pl">
-  <li>Every bet must pass the checker. No price edge, no bet.</li>
+  <li>Every bet must pass Odds math or get a Bet rating on its game page. No price edge, no bet.</li>
   <li>Never lay more than -120 on a spread you could get at -110 elsewhere on the Strip. Walk to Caesars, MGM or Westgate if Circa's number is worse.</li>
   <li>Pay attention when a line sits on 3 or 7. Getting +3.5 instead of +3 is worth far more than +4.5 instead of +4.</li>
   <li>Keep each bet to 1 to 3 units. Don't chase losses, and skip the long-shot parlays.</li>
@@ -580,7 +594,7 @@ function drawGames(){
   <div class="tm"><span>${esc(g.a||'Away')}</span><span>${g.mla!=null?esc(fmtLine(g.mla)):''}</span></div>
   <div class="tm"><span>at ${esc(g.h||'Home')}</span><span>${g.mlh!=null?esc(fmtLine(g.mlh)):''}</span></div>
   <div class="meta"><span>${gLine(g)} · Total ${g.t??'-'}</span><span class="go">See bets</span></div>${bestTag(g)}</a>`).join('')
-  :'<p class="mut">No games yet. Add them in Slate and teasers.</p>'}
+  :'<p class="mut">No games yet. Add them on the Teasers tab, under This week&rsquo;s lines.</p>'}
 function projScore(g){const M=model(g),mu=M.bM,T=M.bT;let h=Math.round((T+mu)/2);return {h:Math.max(0,h),a:Math.max(0,Math.round(T-h))}}
 function openGame(i){if(SIM.i!==i){const p=projScore(S.slate[i]);Object.assign(SIM,{i,a:p.a,h:p.h,touched:false})}drawGame()}
 function sample(dist){let r=Math.random();for(const [x,p] of dist){if((r-=p)<=0)return x}return dist[dist.length-1][0]}
@@ -628,7 +642,7 @@ function betCard(b,k){const a=SIM.a,h=SIM.h,r=b.res(a,h),st=SIM.stake;
   <div class="chance"><div class="bar"><i style="width:${(b.pr.w*100).toFixed(1)}%"></i></div><span>Wins ${pct(b.pr.w)}${b.pr.pu>.005?` · push ${pct(b.pr.pu)}`:''}</span></div>
   ${e!=null?`<div class="pay">Over many bets: ${e>=0?'+':'−'}${pr$(Math.abs(e*st))} per ${pr$(st)} bet</div>`:''}
   ${(v=>`<div class="vd ${v[0]}"><b>${v[1]}</b> ${esc(v[2])}</div>`)(verdict(b))}
-  <button class="ghost lg" data-log="${k}">Log this bet</button></div>`}
+  <button class="ghost lg" data-log="${k}">Save to My bets</button></div>`}
 const f1=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
 const sideTxt=(g,m)=>Math.abs(m)<.25?'Even':(m>0?g.h:g.a)+' by '+Math.abs(m).toFixed(1);
 function sel(id,k,val,opts){return `<select id="${id}" data-mi="${k}">${opts.map(([v,l])=>`<option value="${v}"${String(val)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`}
