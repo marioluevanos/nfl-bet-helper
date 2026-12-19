@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Bet Helper</title>
+<meta name="claude:search" content="A beginner-friendly pro football betting helper for a Las Vegas sportsbook trip. Open any game to see a prediction model built from season stats, home field, rest, quarterbacks, injuries and weather, with every bet simulated 20,000 times and rated Bet, Lean or Pass. Enter the week's spreads and totals to find teaser legs that cross key numbers, check a bet's price and expected value, size bets from a bankroll and keep a bet log. Tap-to-explain tips and a glossary cover terms like spread, total and moneyline. Includes a playbook on how the book works and when to bet. Looks like a turf-green scoreboard with chalk yard lines.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5a36">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b130f);--ink:light-dark(#101814,#eef3ef);--mut:light-dark(#4b5a52,#a6b6ad);
+--turf:#0f5a36;--turf2:#0b4a2c;--chalk:#f4f7f2;--pyl:#ff5a1f;--line:light-dark(#dfe6e1,#22322a);
+--card:light-dark(#f4f7f5,#121d17);--good:light-dark(#0f7a43,#4fd68b);--bad:light-dark(#c2361b,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px;font-weight:500}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--turf);color:var(--chalk);position:relative;overflow:hidden;
+ background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.18) calc(10% - 2px) 10%),linear-gradient(180deg,var(--turf),var(--turf2))}
+header .wrap{position:relative}
+header p{max-width:62ch;margin:.2em 0 1em;color:#d8e6dc}
+.nums{display:flex;gap:10% ;font-family:Oswald,sans-serif;font-size:13px;opacity:.55;letter-spacing:.02em;margin-bottom:10px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--chalk);color:var(--turf2)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pyl);outline-offset:2px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{background:var(--card);border-radius:14px;padding:18px}
+.big{font-family:Oswald,sans-serif;font-size:clamp(30px,4vw,44px);line-height:1}
+.mut{color:var(--mut);font-size:14px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--turf);color:var(--chalk);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.pyl{background:var(--pyl);color:#1a0a03}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td input{min-height:40px;padding:6px}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pyl);color:#1a0a03;margin:2px 4px 2px 0}
+.tag.k{background:transparent;border:1px solid var(--mut);color:var(--ink);font-weight:600}
+.bar{height:22px;background:var(--line);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--turf)}
+.bar.hl i{background:var(--pyl)}
+.bars{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.5em;gap:6px 10px;align-items:center;font-size:14px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps b.when{font-family:Oswald,sans-serif;font-size:18px;color:var(--pyl)}
+.pl{font-size:15px;max-width:70ch}
+.pl li{margin-bottom:.5em}
+.note{border-left:4px solid var(--pyl);padding:6px 12px;background:var(--card);border-radius:0 10px 10px 0;font-size:15px}
+.leg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.leg strong{font-family:Oswald,sans-serif;font-size:20px;font-weight:500}
+footer{font-size:13px;color:var(--mut)}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:22px;padding:0;margin-inline-start:6px;border-radius:50%;background:var(--pyl);color:#1a0a03;font:700 13px Inter,sans-serif;vertical-align:middle;position:relative}
+.tip::after{content:"";position:absolute;inset:-11px}
+#pop{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#pop b{display:block;font-family:Oswald,sans-serif;font-size:18px;font-weight:500;margin-bottom:2px}
+#pop.on{display:block}
+dl.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px;margin:0}
+dl.gl div{border-bottom:1px solid var(--line);padding-bottom:10px}
+dl.gl dt{font-family:Oswald,sans-serif;font-size:19px}dl.gl dd{margin:2px 0 0;font-size:15px}
+.gcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.gcard{display:block;text-decoration:none;background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid transparent}
+.gcard:hover,.gcard:focus-visible{border-color:var(--pyl);outline:0}
+.gcard .when{font-size:13px;color:var(--mut);font-weight:600}
+.gcard .tm{display:flex;justify-content:space-between;gap:8px;font-family:Oswald,sans-serif;font-size:22px;line-height:1.25}
+.gcard .tm span:last-child{font-family:Inter,sans-serif;font-size:15px;font-weight:600;color:var(--mut)}
+.gcard .meta{display:flex;justify-content:space-between;margin-top:6px;font-size:14px}
+.gcard .go{color:var(--pyl);font-weight:700}
+.board{background:var(--turf);color:var(--chalk);border-radius:18px;padding:16px;background-image:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),rgba(255,255,255,.14) calc(12.5% - 2px) 12.5%)}
+.board .sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.side{text-align:center}
+.side .nm{font-family:Oswald,sans-serif;font-size:clamp(20px,4vw,28px);line-height:1.1}
+.side .hm{font-size:13px;opacity:.75}
+.score{font-family:Oswald,sans-serif;font-size:clamp(52px,12vw,84px);line-height:1;margin:4px 0;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.step button{background:rgba(255,255,255,.16);color:var(--chalk);min-width:44px;padding:6px 10px}
+.board .at{font-family:Oswald,sans-serif;font-size:20px;opacity:.7}
+.board .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.board .sum{text-align:center;margin-top:10px;font-size:15px;color:#d8e6dc}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bgroup{margin-top:22px}
+.bgroup h3{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bgroup>p{margin:0 0 10px;font-size:15px;color:var(--mut);max-width:70ch}
+.bets{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.bet{background:var(--card);border-radius:14px;padding:14px 16px;border:2px solid transparent;display:flex;flex-direction:column;gap:6px}
+.bet.win{border-color:var(--good)}.bet.loss{opacity:.72}
+.bet .pick{font-family:Oswald,sans-serif;font-size:24px;line-height:1.1}
+.bet .need{font-size:15px}
+.bet .pay{font-size:14px;color:var(--mut)}
+.badge{align-self:flex-start;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px}
+.badge.win{background:var(--good);color:var(--bg)}.badge.loss{background:var(--bad);color:var(--bg)}.badge.push{background:var(--mut);color:var(--bg)}
+.chance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.chance .bar{height:10px}
+.bet .lg{margin-top:auto;align-self:flex-start;min-height:40px;padding:6px 12px;font-size:14px}
+.gnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.gnav a{text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+details.edit{margin-top:22px;background:var(--card);border-radius:14px;padding:4px 16px}
+details.edit summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.mgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.mgrid .big{font-size:clamp(24px,3.4vw,32px)}.card.hl{background:var(--turf);color:var(--chalk)}.card.hl .mut{color:#d8e6dc}
+.dbars{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:6px 10px;align-items:center;font-size:14px}
+.dv{position:relative;height:14px;background:var(--line);border-radius:4px}.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
+.dv i{position:absolute;top:0;bottom:0;background:var(--pyl);border-radius:4px}
+details.edit h4{margin:16px 0 0;font-size:15px}
+.vd{font-size:14px;padding:6px 10px;border-radius:8px;background:var(--line)}
+.vd.vbet{background:var(--good);color:var(--bg)}.vd.vlean{background:color-mix(in srgb,var(--pyl) 30%,transparent)}.vd.vpass{color:var(--mut)}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').rows[0].cells[i]?.textContent||'').replace(/\?$/,'')}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="nums" aria-hidden="true"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span></div>
+  <h1>Circa NFL betting helper</h1>
+  <p>New to betting? Open a game to see every bet you could make on it and play out a final score. Tap any orange <b>?</b> for a plain-English explanation.</p>
+  <nav id="nav">
+   <a href="#games">Games</a>
+   <a href="#board">Slate and teasers</a>
+   <a href="#check">Bet checker</a>
+   <a href="#bank">Bankroll and log</a>
+   <a href="#plan">Playbook</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<!-- GAMES -->
+<section data-view="games" class="band"><div class="wrap">
+ <h2>Pick a game</h2>
+ <p class="mut">Week 15. Tap a game to see every bet on it, what has to happen to win, and what it pays. Lines as of Saturday morning: check Circa's board before betting.</p>
+ <div class="gcards" id="gcards"></div>
+</div></section>
+
+<!-- GAME -->
+<section data-view="game" class="band"><div class="wrap" id="gview"></div></section>
+
+<!-- SLATE -->
+<section data-view="board" class="band"><div class="wrap">
+ <div class="grid" style="align-items:start">
+  <div style="grid-column:1/-1">
+   <h2>Week 15 slate</h2>
+   <p class="mut" id="slateNote">Week 15 market lines as of Saturday morning, Dec 19 (CBS Sports), kickoffs in Pacific time. Sources disagree on a few games and lines move, so overwrite each one with what Circa shows. Spread is the home team's line (negative = home favored).</p>
+   <p class="mut">Tap to learn: <span data-t="homespread">Home spread</span> · <span data-t="total">Total</span> · <span data-t="flags">Flags</span> · <span data-t="favorite">Favorite</span></p>
+   <div class="scroll">
+   <table class="stack" id="slate">
+    <thead><tr><th>Kickoff</th><th>Away</th><th>Home</th><th data-t="homespread">Home spread</th><th data-t="total">Total</th><th data-t="flags">Flags</th><th></th></tr></thead>
+    <tbody></tbody>
+   </table>
+   </div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button id="addGame">Add game</button>
+    <button class="ghost" id="undoGame">Undo</button>
+    <button class="ghost" id="clearSlate">Clear slate</button>
+   </div>
+  </div>
+  <div class="card">
+   <h3 data-t="teaser">Teaser finder (6-point, 2-team)</h3>
+   <label for="tPrice" data-t="price">Circa's 2-team teaser price</label>
+   <input id="tPrice" type="number" step="5" value="-120">
+   <p class="mut" id="tBreak"></p>
+   <div id="legs"></div>
+  </div>
+  <div class="card">
+   <h3 data-t="leg">How the finder picks legs</h3>
+   <ul class="pl">
+    <li>Underdogs of +1.5 to +2.5 teased up to +7.5 to +8.5, or favorites of -7.5 to -8.5 teased down to -1.5 to -2.5. Both cross 3 and 7, the two most common NFL margins.</li>
+    <li>Extra stars for road teams and for totals of 49 or less. Low totals make each point worth more.</li>
+    <li>Never tease through zero, and skip a leg that only crosses one key number.</li>
+    <li>Pair two legs from different games. Bet them Friday to Sunday, once injury news has settled.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<!-- CHECKER -->
+<section data-view="check" class="band"><div class="wrap">
+ <h2>Bet checker</h2>
+ <p class="mut">Type the two sides of any market. You get the bookmaker's cut, the fair price, and whether your own read makes it a bet.</p>
+ <div class="grid">
+  <div class="card">
+   <div class="row">
+    <div><label for="cSpread" data-t="spread">Your side's spread</label><input id="cSpread" type="number" step="0.5" value="-3.5"></div>
+    <div><label for="cOdds" data-t="price">Your side's price</label><input id="cOdds" type="number" step="1" value="-110"></div>
+    <div><label for="cOther" data-t="otherside">Other side's price</label><input id="cOther" type="number" step="1" value="-110"></div>
+   </div>
+   <label for="cProb" data-t="winchance">Your win chance, in % (optional)</label>
+   <input id="cProb" type="number" step="0.5" placeholder="e.g. 55">
+   <div class="row" style="margin-top:14px">
+    <div><div class="mut" data-t="breakeven">Break-even</div><div class="big" id="oBE">-</div></div>
+    <div><div class="mut" data-t="fair">No-vig fair</div><div class="big" id="oFair">-</div></div>
+    <div><div class="mut" data-t="vig">Book's cut</div><div class="big" id="oHold">-</div></div>
+   </div>
+   <p id="oVerdict" class="note" style="margin-top:14px"></p>
+  </div>
+  <div class="card">
+   <h3 data-t="key">Key numbers near this spread</h3>
+   <p class="mut">Share of NFL games decided by exactly this many points, about, from recent seasons. The orange bar is where your line sits.</p>
+   <div class="bars" id="keyBars"></div>
+   <p id="keyMsg" class="note" style="margin-top:14px"></p>
+  </div>
+  <div class="card">
+   <h3 data-t="parlay">Parlay and teaser math</h3>
+   <label for="pLegs">Prices of each leg, comma separated</label>
+   <input id="pLegs" value="-110, -110">
+   <div class="row" style="margin-top:14px">
+    <div><div class="mut" data-t="pays">Pays</div><div class="big" id="pPay">-</div></div>
+    <div><div class="mut" data-t="legwin">Each leg must win</div><div class="big" id="pLeg">-</div></div>
+   </div>
+   <p class="mut">A 2-team parlay at -110 each pays about +264. Each leg then needs 52.4%, the same as a straight bet, so parlays only help when every leg already has an edge.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- BANK -->
+<section data-view="bank" class="band"><div class="wrap">
+ <h2>Bankroll and bet log</h2>
+ <div class="grid">
+  <div class="card">
+   <div class="row">
+    <div><label for="bRoll" data-t="bankroll">Trip bankroll ($)</label><input id="bRoll" type="number" step="50" value="2000"></div>
+    <div><label for="bUnitPct" data-t="unit">Unit size (% of bankroll)</label><input id="bUnitPct" type="number" step="0.5" value="2"></div>
+   </div>
+   <div class="row" style="margin-top:14px">
+    <div><div class="mut">1 unit</div><div class="big" id="bUnit">-</div></div>
+    <div><div class="mut">Now</div><div class="big" id="bNow">-</div></div>
+    <div><div class="mut" data-t="net">Net</div><div class="big" id="bNet">-</div></div>
+   </div>
+   <p class="mut" id="bStats"></p>
+   <p class="mut" id="bStore">Saving to this page's storage.</p>
+  </div>
+  <div class="card">
+   <h3>Log a ticket</h3>
+   <form id="betForm">
+    <label for="fBet">Bet</label><input id="fBet" placeholder="Bills -2.5" required>
+    <div class="row">
+     <div><label for="fType" data-t="types">Type</label><select id="fType"><option>Spread</option><option>Total</option><option>Moneyline</option><option>Teaser</option><option>Parlay</option><option>Prop</option><option>Future</option></select></div>
+     <div><label for="fOdds" data-t="price">Price</label><input id="fOdds" type="number" value="-110"></div>
+     <div><label for="fStake" data-t="risk">Risk ($)</label><input id="fStake" type="number" value="44"></div>
+    </div>
+    <div class="row">
+     <div><label for="fLine" data-t="line">Line you got</label><input id="fLine" type="number" step="0.5" placeholder="-2.5"></div>
+     <div><label for="fClose" data-t="close">Closing line</label><input id="fClose" type="number" step="0.5" placeholder="-3.5"></div>
+    </div>
+    <div style="margin-top:12px"><button type="submit">Save ticket</button></div>
+   </form>
+  </div>
+ </div>
+ <p class="mut" style="margin-top:20px">Tap to learn: <span data-t="close">Beating the close</span> · <span data-t="push">Push</span></p>
+ <div class="scroll">
+  <table class="stack" id="log">
+   <thead><tr><th>Placed</th><th>Bet</th><th>Price</th><th>Risk</th><th data-t="close">Beat close?</th><th data-t="result">Result</th><th data-t="pl">P/L</th><th></th></tr></thead>
+   <tbody></tbody>
+  </table>
+ </div>
+ <p class="mut" id="logEmpty">No tickets yet. Log each one as you place it, and add the closing line on Sunday to see if you beat the market.</p>
+</div></section>
+
+<!-- PLAYBOOK -->
+<section data-view="plan" class="band"><div class="wrap">
+ <h2>Betting basics in five minutes</h2>
+ <p class="pl">Every NFL game has three main bets. Here they are on one real game this weekend: <b>Bears at Bills, Bills −3, total 56.5, Bills −156 / Bears +137</b>.</p>
+ <div class="ex" style="margin:14px 0 24px">
+  <div class="card"><h3 data-t="spread">Spread</h3><p>The Bills are giving 3 points. Bet the Bills and they must win by <b>4 or more</b>. Bet the Bears and you win if they win, or lose by 2 or less. Exactly 3 is a <b>push</b>: you get your money back.</p></div>
+  <div class="card"><h3 data-t="total">Total (over/under)</h3><p>Bet whether both teams together score more or less than 56.5. A 31–27 game is 58 points, so the over wins. The .5 means there can't be a tie.</p></div>
+  <div class="card"><h3 data-t="moneyline">Moneyline</h3><p>Just pick the winner. Bills −156 means risk $156 to win $100. Bears +137 means risk $100 to win $137. The minus team is the <b>favorite</b>; the plus team is the <b>underdog</b>.</p></div>
+  <div class="card"><h3 data-t="price">What −110 means</h3><p>Most spread and total bets are −110: risk $110 to win $100, or $11 to win $10. Win and you get $210 back. That extra $10 is the book's cut, which is why you must win 52.4% to break even.</p></div>
+ </div>
+ <h3>Glossary</h3>
+ <dl class="gl" id="gloss"></dl>
+ <h3 style="margin-top:28px">At the window</h3>
+ <p class="pl">Say the bet number from the board, the bet and the amount, for example: "Rotation 123, Bills minus 3, $22." Check your ticket before you walk away, and keep it safe: the paper ticket is your money.</p>
+
+ <h2 style="margin-top:40px">The playbook: bet like Circa's sharpest customers</h2>
+ <p class="pl">Circa is the sharpest book in Las Vegas. It keeps about a 4% hold against roughly 7.5% at a typical book, takes big bets and says it does not limit winners. That makes its numbers hard to beat, but it also means every bet you make costs less. Your edge comes from price discipline, key numbers and timing, not from hunches.</p>
+ <div class="grid" style="margin-top:16px">
+  <div class="card"><div class="mut">Circa's hold</div><div class="big">about 4%</div><div class="mut">vs about 7.5% industry, per Top End Sports</div></div>
+  <div class="card"><div class="mut">Break-even at -110</div><div class="big">52.4%</div><div class="mut">Win 11 of every 21 bets just to tie</div></div>
+  <div class="card"><div class="mut">Games decided by 3 or 7</div><div class="big">about 24%</div><div class="mut">3 is about 15%, 7 about 9%, per Covers</div></div>
+ </div>
+
+ <h3 style="margin-top:28px">What you can bet at Circa</h3>
+ <ul class="pl">
+  <li><b>Sides, totals and moneylines</b>, before and during the game. These are Circa's strength and where its pricing is best.</li>
+  <li><b>Teasers and parlays</b>. Check the teaser card at the counter for the 6-point price. Some futures can go in parlays. There is no same-game parlay builder.</li>
+  <li><b>Futures</b>, including yes/no futures (for example, will a team make the playoffs).</li>
+  <li><b>Props</b>. Fewer than at the big national apps, so don't expect a deep player-prop menu.</li>
+  <li><b>Limits</b> run about $5,000 to $10,000 a bet at the counter. The Nevada app caps lower, roughly $500 to $3,000, so place big bets in person.</li>
+  <li><b>No promos</b>. No sign-up bonus, odds boosts or loyalty points. You're paying for lower prices instead.</li>
+  <li><b>Contests</b>: Circa Survivor, Circa Million and Circa Grandissimo. Sign-up for 2026 closed in September, with a record $38.7M prize pool. Plan for next season if you want in; entry is in person.</li>
+ </ul>
+
+ <h3 style="margin-top:28px">Your trip, step by step</h3>
+ <ol class="steps">
+  <li><b class="when">Before</b><div>Set one trip bankroll you can afford to lose and never top it up. Pick a unit of 1 to 2% of it. Start Circa's app sign-up online to save time at the counter.</div></li>
+  <li><b class="when">Day 1</b><div>At Circa Resort, the Golden Gate or The D, bring photo ID and cash to finish sign-up and fund the app. It takes about 10 minutes. You must be 21 and physically in Nevada to bet.</div></li>
+  <li><b class="when">Mid-week</b><div>Enter the slate into this app. Bet sides you like early in the week if you think the line will move toward you. Underdogs often get better later, favorites earlier.</div></li>
+  <li><b class="when">Friday to Sunday</b><div>Run the teaser finder once injury reports are out. Bet teasers and totals now. Check the weather for outdoor games before betting totals.</div></li>
+  <li><b class="when">Sunday</b><div>Enter closing lines in the log. If you beat the close more often than not, your process is working, win or lose.</div></li>
+ </ol>
+
+ <h3 style="margin-top:28px">House rules for yourself</h3>
+ <ul class="pl">
+  <li>Every bet must pass the checker. No price edge, no bet.</li>
+  <li>Never lay more than -120 on a spread you could get at -110 elsewhere on the Strip. Walk to Caesars, MGM or Westgate if Circa's number is worse.</li>
+  <li>Pay attention when a line sits on 3 or 7. Getting +3.5 instead of +3 is worth far more than +4.5 instead of +4.</li>
+  <li>Keep each bet to 1 to 3 units. Don't chase losses, and skip the long-shot parlays.</li>
+  <li>Stop for the day if you drop 25% of the bankroll.</li>
+ </ul>
+ <p class="note" style="margin-top:20px">No system guarantees a profit. Even sharp bettors win only about 53 to 56% of their bets. If gambling stops being fun, call or text 1-800-GAMBLER (1-800-426-2537).</p>
+ <footer style="margin-top:20px">Sources: <a href="https://www.topendsports.com/en-us/sports-betting/reviews/circa-sports-review/">Top End Sports Circa review</a>, <a href="https://www.circalasvegas.com/blog/how-to-use-mobile-sports-betting-app-nevada/">Circa Las Vegas app guide</a>, <a href="https://www.covers.com/industry/circa-sports-sets-record-with-38-million-football-prize-pool-sept-13-2026">Covers on 2026 contests</a>, <a href="https://www.covers.com/nfl/teaser-strategy">Covers teaser strategy</a>. Rules and prices change, so confirm at the counter.</footer>
+</div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isNaN(n)?null:n};
+const imp=o=>o<0?-o/(-o+100):100/(o+100);
+const dec=o=>o<0?1+100/-o:1+o/100;
+const toAm=p=>p<=0||p>=1?'-':p>=.5?Math.round(-100*p/(1-p)):'+'+Math.round(100*(1-p)/p);
+const pct=p=>(p*100).toFixed(1)+'%';
+const money=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString(undefined,{maximumFractionDigits:0});
+const fmtLine=n=>n>0?'+'+n:String(n);
+
+// share of games decided by exactly N points (about)
+const KEY={1:3.5,2:3.7,3:15.2,4:5.2,5:3.4,6:5.8,7:9.0,8:3.6,9:1.9,10:5.6,11:2.6,12:1.4,13:2.2,14:4.6,15:1.4,16:2.0,17:2.9};
+const BIG=[3,7,10,6,14,4];
+
+// ---------- state ----------
+const SAMPLE=[
+ {k:'Sat 2:00 PM',a:'Seahawks',mla:-667,mlh:570,h:'Eagles',s:11.5,t:39.5},{k:'Sat 5:20 PM',a:'Bears',mla:137,mlh:-156,h:'Bills',s:-3,t:56.5},
+ {k:'Sun 10:00 AM',a:'Dolphins',mla:660,mlh:-1000,h:'Packers',s:-13.5,t:42.5},{k:'Sun 10:00 AM',a:'Colts',mla:-107,mlh:-111,h:'Titans',s:-1.5,t:47.5},
+ {k:'Sun 10:00 AM',a:'Browns',mla:124,mlh:-147,h:'Giants',s:-2.5,t:39.5},{k:'Sun 10:00 AM',a:'Ravens',mla:132,mlh:-156,h:'Steelers',s:-3,t:39.5},
+ {k:'Sun 10:00 AM',a:'Saints',mla:250,mlh:-307,h:'Buccaneers',s:-6.5,t:44.5},{k:'Sun 10:00 AM',a:'Falcons',mla:219,mlh:-267,h:'Commanders',s:-6,t:40.5},
+ {k:'Sun 10:00 AM',a:'Bengals',mla:-206,mlh:172,h:'Panthers',s:3.5,t:54.5},{k:'Sun 10:00 AM',a:'Jaguars',mla:128,mlh:-152,h:'Texans',s:-3,t:47.5},
+ {k:'Sun 1:05 PM',a:'Jets',mla:-186,mlh:156,h:'Cardinals',s:3.5,t:44.5},{k:'Sun 1:25 PM',a:'Broncos',mla:-271,mlh:223,h:'Raiders',s:5.5,t:44.5},
+ {k:'Sun 1:25 PM',a:'Cowboys',mla:177,mlh:-212,h:'Rams',s:-3.5,t:51.5},{k:'Sun',a:'Lions',mla:154,mlh:-184,h:'Vikings',s:-3.5,t:46.5},
+ {k:'Mon',a:'Patriots',mla:451,mlh:-610,h:'Chiefs',s:-10.5,t:37.5}];
+let S={slate:SAMPLE.map(g=>({...g})),sample:true,tp:-120,hist:[]};
+try{const x=JSON.parse(localStorage.getItem('circa.slate.w15')||'null');if(x&&Array.isArray(x.slate)&&!x.sample)S={...S,...x,hist:[]};else if(x&&x.tp)S.tp=x.tp}catch(e){}
+S.slate.forEach(g=>{const m=SAMPLE.find(x=>x.a===g.a&&x.h===g.h);if(m){if(g.mla==null)g.mla=m.mla;if(g.mlh==null)g.mlh=m.mlh}});
+const save=()=>{try{localStorage.setItem('circa.slate.w15',JSON.stringify({slate:S.slate,sample:S.sample,tp:S.tp}))}catch(e){}};
+const push=()=>{S.hist.push(JSON.stringify(S.slate));if(S.hist.length>30)S.hist.shift()};
+
+// ---------- routing ----------
+const views=['games','board','check','bank','plan'];
+function route(){let h=location.hash.slice(1),v=views.includes(h)?h:'games';
+ const gm=/^game-(\d+)$/.exec(h);if(gm&&S.slate[+gm[1]]){v='game';openGame(+gm[1])}else if(v==='games')drawGames();
+ if(v!=="game"||!gm)try{window.scrollTo(0,0)}catch(e){}
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+(v==='game'?'games':v)?'page':'false'))}
+addEventListener('hashchange',route);
+
+// ---------- slate ----------
+function flags(g){const out=[];const s=g.s;
+ if(s==null)return out;
+ for(const k of [3,7])if(Math.abs(Math.abs(s)-k)<=.5)out.push('On '+k);
+ return out}
+function wong(g){ // returns legs
+ const legs=[];if(g.s==null)return legs;
+ const sides=[{team:g.h,line:g.s,road:false},{team:g.a,line:-g.s,road:true}];
+ for(const x of sides){const L=x.line;
+  if((L>=1.5&&L<=2.5)||(L<=-7.5&&L>=-8.5)){
+   const lowT=g.t!=null&&g.t<=49;
+   legs.push({team:x.team,opp:x.team===g.h?g.a:g.h,line:L,teased:L+6,road:x.road,lowT,score:1+(x.road?1:0)+(lowT?1:0)})}}
+ return legs}
+function drawSlate(){
+ const tb=$('slate').tBodies[0];
+ tb.innerHTML=S.slate.map((g,i)=>`<tr data-i="${i}">
+  <td><input aria-label="Kickoff" data-k="k" value="${esc(g.k)}"></td>
+  <td><input aria-label="Away team" data-k="a" value="${esc(g.a)}"></td>
+  <td><input aria-label="Home team" data-k="h" value="${esc(g.h)}"></td>
+  <td><input aria-label="Home spread" data-k="s" type="number" step="0.5" value="${g.s??''}"></td>
+  <td><input aria-label="Total" data-k="t" type="number" step="0.5" value="${g.t??''}"></td>
+  <td class="fl">${flagHtml(g)}</td>
+  <td><button class="ghost" data-del="${i}" aria-label="Remove game">Remove</button></td></tr>`).join('');
+ $('slateNote').style.display=S.sample?'':'none';
+ drawLegs()}
+function flagHtml(g){return [...flags(g).map(f=>`<span class="tag k">${esc(f)}</span>`),...wong(g).map(l=>`<span class="tag">Tease ${esc(l.team)}</span>`)].join('')}
+$('slate').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('tr').dataset.i;push();
+ S.slate[i][k]=(k==='s'||k==='t')?num(e.target.value):e.target.value;S.sample=false;save();
+ e.target.closest('tr').querySelector('.fl').innerHTML=flagHtml(S.slate[i]);$('slateNote').style.display='none';drawLegs();snap()});
+$('slate').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;push();S.slate.splice(+d,1);S.sample=false;save();drawSlate();snap()});
+$('addGame').onclick=()=>{push();S.slate.push({k:'',a:'',h:'',s:null,t:null});S.sample=false;save();drawSlate();snap();
+ const r=$('slate').tBodies[0].lastElementChild;r&&r.querySelector('input').focus()};
+$('undoGame').onclick=()=>{const p=S.hist.pop();if(!p)return;S.slate=JSON.parse(p);save();drawSlate();snap()};
+$('clearSlate').onclick=()=>{push();S.slate=[];S.sample=false;save();drawSlate();snap()};
+$('tPrice').value=S.tp;
+$('tPrice').addEventListener('input',()=>{S.tp=num($('tPrice').value)??-120;save();drawLegs();snap()});
+function drawLegs(){
+ const d=dec(S.tp),be=Math.sqrt(1/d);
+ $('tBreak').textContent=`At ${fmtLine(S.tp)}, each leg needs to win ${pct(be)} of the time. Historically, qualifying legs have hit at roughly 72 to 75%, so a price worse than -120 usually kills the edge.`;
+ const legs=S.slate.flatMap(wong).sort((a,b)=>b.score-a.score);
+ $('legs').innerHTML=legs.length?legs.map(l=>`<div class="leg"><div><strong>${esc(l.team)} ${fmtLine(l.line)} → ${fmtLine(l.teased)}</strong><div class="mut">vs ${esc(l.opp)}</div></div><div>${'★'.repeat(l.score)}${l.road?'<span class="tag k" data-t="road">Road</span>':''}${l.lowT?'<span class="tag k" data-t="total">Total ≤ 49</span>':''}</div></div>`).join('')
+  +(legs.length>=2?`<p class="mut">Best pair: ${esc(legs[0].team)} ${fmtLine(legs[0].teased)} with ${esc(legs.find(x=>x.opp!==legs[0].team&&x.team!==legs[0].team)?.team||legs[1].team)} ${fmtLine((legs.find(x=>x.opp!==legs[0].team&&x.team!==legs[0].team)||legs[1]).teased)}.</p>`:'<p class="mut">You need at least two qualifying legs for a 2-team teaser.</p>')
+  :'<p class="mut">No legs qualify on this slate. That is normal some weeks: pass rather than force it.</p>'}
+
+// ---------- checker ----------
+function check(){
+ const s=num($('cSpread').value),o=num($('cOdds').value),q=num($('cOther').value),mp=num($('cProb').value);
+ if(o==null||Math.abs(o)<100){$('oVerdict').textContent='Enter a price like -110 or +150.';return}
+ const p1=imp(o),be=p1;$('oBE').textContent=pct(be);
+ let fair=null;
+ if(q!=null&&Math.abs(q)>=100){const p2=imp(q);fair=p1/(p1+p2);$('oFair').textContent=pct(fair);$('oHold').textContent=pct(1-1/(p1+p2))}
+ else{$('oFair').textContent='-';$('oHold').textContent='-'}
+ let msg;
+ if(mp!=null){const p=mp/100,b=dec(o)-1,ev=p*b-(1-p),k=(b*p-(1-p))/b;
+  msg=ev>0?`Bet it. Expected value is +${(ev*100).toFixed(1)}% of your stake. Quarter-Kelly says risk about ${(k/4*100).toFixed(1)}% of bankroll (cap it at 3 units).`
+   :`Pass. At ${pct(p)} you lose ${(-ev*100).toFixed(1)}% of every dollar over time. You need more than ${pct(be)}.`}
+ else msg=fair!=null?`The market thinks this side wins ${pct(fair)}. You need ${pct(be)} to break even, so only bet it if you know something the line doesn't.`:'Add your win chance to get a verdict.';
+ $('oVerdict').textContent=msg;
+ drawKeys(s)}
+function drawKeys(s){
+ const a=s==null?null:Math.abs(s),max=16;
+ $('keyBars').innerHTML=Object.entries(KEY).filter(([k])=>k<=14||k==17).map(([k,v])=>{const hl=a!=null&&Math.abs(a-k)<=.5;
+  return `<span>${k}</span><div class="bar${hl?' hl':''}"><i style="width:${v/max*100}%"></i></div><span>${v}%</span>`}).join('');
+ let m='';
+ if(a!=null){const lo=Math.floor(a),hi=Math.ceil(a);
+  if(a%1){const key=[lo,hi].find(k=>BIG.includes(k));
+   m=key?`Your line sits a half point from ${key}, which decides about ${KEY[key]}% of games. A half point here is valuable: shop other books for the better side of ${key}, and consider buying it if it costs 20 cents or less.`
+    :`Not near a key number. Don't pay to buy a half point here.`}
+  else m=BIG.includes(a)?`Your line is right on ${a}. About ${KEY[a]}% of games land here and push. Grabbing a half point the right way at another book changes a lot.`:`Whole number off the key spots. A push is fairly rare here.`}
+ $('keyMsg').textContent=m||'Enter a spread to see nearby key numbers.'}
+['cSpread','cOdds','cOther','cProb'].forEach(i=>$(i).addEventListener('input',check));check();
+function parlay(){const ls=$('pLegs').value.split(',').map(num).filter(x=>x!=null&&Math.abs(x)>=100);
+ if(!ls.length){$('pPay').textContent='-';$('pLeg').textContent='-';return}
+ const d=ls.reduce((m,o)=>m*dec(o),1);$('pPay').textContent=fmtLine(d>=2?Math.round((d-1)*100):Math.round(-100/(d-1)));
+ $('pLeg').textContent=pct(Math.pow(1/d,1/ls.length))}
+$('pLegs').addEventListener('input',parlay);parlay();
+
+// ---------- bankroll + log ----------
+let bets=[],db=null,cfg={roll:2000,unit:2};
+try{const c=JSON.parse(localStorage.getItem('circa.cfg')||'null');if(c)cfg={...cfg,...c}}catch(e){}
+try{const b=JSON.parse(localStorage.getItem('circa.bets')||'null');if(Array.isArray(b))bets=b}catch(e){}
+$('bRoll').value=cfg.roll;$('bUnitPct').value=cfg.unit;
+const pl=b=>b.res==='Win'?b.stake*(dec(b.odds)-1):b.res==='Loss'?-b.stake:0;
+function clv(b){if(b.line==null||b.close==null)return '';const d=b.line-b.close; // for spread sides: higher (more points) is better
+ return d>0?'<span class="good">Yes, by '+d+'</span>':d<0?'<span class="bad">No, by '+(-d)+'</span>':'Same'}
+function drawBank(){
+ const unit=cfg.roll*cfg.unit/100,net=bets.reduce((s,b)=>s+pl(b),0),settled=bets.filter(b=>b.res&&b.res!=='Pending');
+ const risk=settled.reduce((s,b)=>s+b.stake,0),w=settled.filter(b=>b.res==='Win').length,l=settled.filter(b=>b.res==='Loss').length;
+ const withC=bets.filter(b=>b.line!=null&&b.close!=null),beat=withC.filter(b=>b.line>b.close).length;
+ $('bUnit').textContent=money(unit);$('bNow').textContent=money(cfg.roll+net);
+ $('bNet').textContent=(net>=0?'+':'')+money(net);$('bNet').className='big '+(net>0?'good':net<0?'bad':'');
+ $('bStats').textContent=`${w}-${l} on settled bets`+(risk?`, ROI ${(net/risk*100).toFixed(1)}%`:'')+(withC.length?`. Beat the closing line on ${beat} of ${withC.length}.`:'.')+(cfg.roll+net<cfg.roll*.75?' You are down 25%: stop for the day.':'');
+ const tb=$('log').tBodies[0];
+ tb.innerHTML=bets.slice().sort((a,b)=>b.at-a.at).map(b=>`<tr data-id="${esc(b.id)}">
+  <td>${esc(new Date(b.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))}</td>
+  <td>${esc(b.bet)} <span class="mut">${esc(b.type)}</span></td><td>${esc(fmtLine(b.odds))}</td><td>${esc(money(b.stake))}</td>
+  <td>${clv(b)}</td>
+  <td><select aria-label="Result" data-res>${['Pending','Win','Loss','Push'].map(r=>`<option${r===(b.res||'Pending')?' selected':''}>${r}</option>`).join('')}</select></td>
+  <td class="${pl(b)>0?'good':pl(b)<0?'bad':''}">${b.res&&b.res!=='Pending'?esc((pl(b)>=0?'+':'')+money(pl(b))):''}</td>
+  <td><button class="ghost" data-delbet aria-label="Delete ticket">Delete</button></td></tr>`).join('');
+ $('logEmpty').style.display=bets.length?'none':''}
+const local=()=>{try{localStorage.setItem('circa.bets',JSON.stringify(bets));localStorage.setItem('circa.cfg',JSON.stringify(cfg))}catch(e){}};
+async function putBet(b){local();if(db)try{await db.doc('bets/'+b.id).set(b)}catch(e){}}
+async function delBet(id){local();if(db)try{await db.doc('bets/'+id).delete()}catch(e){}}
+let cfgT;function putCfg(){local();clearTimeout(cfgT);cfgT=setTimeout(()=>{if(db)db.doc('settings/main').set(cfg).catch(()=>{})},600)}
+['bRoll','bUnitPct'].forEach(i=>$(i).addEventListener('input',()=>{cfg={roll:num($('bRoll').value)??0,unit:num($('bUnitPct').value)??0};putCfg();drawBank()}));
+$('betForm').addEventListener('submit',e=>{e.preventDefault();
+ const b={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),bet:$('fBet').value.trim(),type:$('fType').value,
+  odds:num($('fOdds').value)??-110,stake:num($('fStake').value)??0,line:num($('fLine').value),close:num($('fClose').value),res:'Pending'};
+ if(!b.bet)return;bets.push(b);putBet(b);drawBank();$('fBet').value='';$('fLine').value='';$('fClose').value='';$('fBet').focus()});
+$('log').addEventListener('change',e=>{if(!e.target.matches('[data-res]'))return;const id=e.target.closest('tr').dataset.id,b=bets.find(x=>x.id===id);if(!b)return;b.res=e.target.value;putBet(b);drawBank()});
+$('log').addEventListener('click',e=>{if(!e.target.matches('[data-delbet]'))return;const id=e.target.closest('tr').dataset.id;bets=bets.filter(x=>x.id!==id);delBet(id);drawBank()});
+drawBank();
+addEventListener('claude:export',e=>e.detail.setRows('#log',bets.map(b=>({Placed:new Date(b.at).toLocaleString(),Bet:b.bet,Type:b.type,Price:b.odds,Risk:b.stake,Line:b.line??'',Close:b.close??'',Result:b.res}))));
+
+(async()=>{try{
+ const d=await window.claude?.use?.('db');if(!d){$('bStore').textContent='Saved on this device.';return}
+ db=d;let timer=setTimeout(()=>{$('bStore').textContent='Cloud save is slow to answer, so this browser keeps a copy.'},10000);
+ const [bs,cs]=await Promise.all([db.collection('bets').get(),db.doc('settings/main').get()]);clearTimeout(timer);
+ const remote=bs.docs.map(x=>x.data());
+ if(remote.length||!bs.metadata?.fromCache){
+  const ids=new Set(remote.map(x=>x.id));const onlyLocal=bets.filter(b=>!ids.has(b.id));
+  bets=[...remote.map(x=>({...x})),...onlyLocal];onlyLocal.forEach(putBet)}
+ if(cs.exists){cfg={...cfg,...cs.data()};$('bRoll').value=cfg.roll;$('bUnitPct').value=cfg.unit}
+ $('bStore').textContent='Synced to your account, so it follows you to your phone.';local();drawBank()
+}catch(e){$('bStore').textContent='Saved in this browser only.'}})();
+
+// ---------- games + simulator ----------
+// ===== Prediction model =====
+// 2026 season through Dec 17 (Statz NFL): points per game and season point differential. G = games played (about 13).
+const TEAMS={
+ '49ers':[30.5,148,'P'],Jaguars:[27.7,137,'E'],Bills:[30.0,109,'E'],Chiefs:[24.5,102,'C'],Seahawks:[24.2,99,'P'],Bears:[27.5,93,'C'],
+ Bengals:[27.5,86,'E'],Lions:[28.8,79,'E',1],Vikings:[19.5,53,'C',1],Rams:[22.8,52,'P',1],Broncos:[23.5,37,'M'],Texans:[24.2,34,'C',1],
+ Steelers:[20.2,20,'E'],Panthers:[27.8,7,'E'],Patriots:[22.4,5,'E'],Buccaneers:[22.8,5,'E'],Packers:[23.8,2,'C'],Cowboys:[29.6,-2,'C',1],
+ Browns:[19.6,-4,'E'],Commanders:[22.1,-19,'E'],Giants:[22.5,-22,'E'],Jets:[20.5,-48,'E'],Ravens:[22.9,-56,'E'],Colts:[20.6,-63,'E',1],
+ Raiders:[23.8,-72,'P',1],Saints:[21.5,-82,'C',1],Falcons:[18.5,-93,'E',1],Eagles:[18.8,-97,'E'],Titans:[20.6,-110,'C'],
+ Chargers:[18.0,-118,'P',1],Cardinals:[19.0,-141,'M',1],Dolphins:[15.5,-141,'E']};
+const GP=13,LG=Object.values(TEAMS).reduce((s,t)=>s+t[0],0)/32;
+const TZ={P:0,M:1,C:2,E:3};
+// Pre-filled from Week 15 news (theScore): starting QB situations. Check before kickoff.
+const QBNEWS={Jaguars:['out',"Trevor Lawrence out (concussion)"],Patriots:['out',"Drake Maye out, Tommy DeVito starting"],Ravens:['out',"Lamar Jackson out"],Steelers:['backup',"Mason Rudolph starting for Aaron Rodgers"]};
+const QBV={starter:0,backup:-3,out:-5.5,third:-8};
+function rating(team){const t=TEAMS[team];if(!t)return null;const pa=t[0]-t[1]/GP;return {off:t[0]-LG,def:LG-pa,ppg:t[0],pa}}
+function defaults(g){const mi={hfa:1.6,restA:7,restH:7,qbA:'starter',qbH:'starter',injA:0,injH:0,motA:0,motH:0,wind:0,temp:50,precip:'none',w:30,trust:65,unc:'normal',adjA:0,adjH:0};
+ if(QBNEWS[g.a])mi.qbA=QBNEWS[g.a][0];if(QBNEWS[g.h])mi.qbH=QBNEWS[g.h][0];
+ if(/^Sat/.test(g.k||'')){mi.restA=6;mi.restH=6}if(/^Mon/.test(g.k||'')){mi.restA=8;mi.restH=8}
+ return mi}
+const MI=g=>({...defaults(g),...(g.mi||{})});
+function travel(g){const A=TEAMS[g.a],H=TEAMS[g.h];if(!A||!H)return 0;const d=TZ[H[2]]-TZ[A[2]];
+ // body-clock: West team playing early East game, or long trips
+ let v=0;if(d>=2&&/10:00 AM/.test(g.k||''))v-=1;else if(Math.abs(d)>=2)v-=.4;return v}
+// baseline scoring = average market total this week (captures December weather and league trends)
+function slateBase(){const ts=S.slate.map(x=>x.t).filter(x=>x!=null);return ts.length>=4?ts.reduce((a,b)=>a+b,0)/ts.length:2*LG}
+// calibrate spread of outcomes to the market: pick the SD at which the spread and moneyline agree
+const SDC=new Map();
+function calSD(g){if(g.s==null||g.mla==null||g.mlh==null)return 13.5;const k=[g.s,g.mla,g.mlh].join();if(SDC.has(k))return SDC.get(k);
+ const ph=imp(g.mlh),pa=imp(g.mla),p=ph/(ph+pa),mu=-g.s;let lo=9,hi=18;
+ const f=sd=>{let w=0,t=0;for(const [m,q] of mDist(mu,sd)){if(m>0)w+=q;else if(m===0)t+=q}return w+t/2};
+ for(let i=0;i<25;i++){const mid=(lo+hi)/2;const v=f(mid);if((mu>=0)?(v>p):(v<p))lo=mid;else hi=mid}
+ const sd=Math.abs(mu)<1?13.5:Math.max(10,Math.min(16,(lo+hi)/2));SDC.set(k,sd);return sd}
+function model(g){const mi=MI(g),A=rating(g.a),H=rating(g.h),sh=mi.trust/100,dome=TEAMS[g.h]?.[3]===1;
+ const parts=[],tparts=[];
+ const strength=A&&H?((H.off+H.def)-(A.off+A.def))*sh:0;
+ parts.push(['Team strength (season stats)',strength],['Home field',mi.hfa],['Rest days',Math.max(-3,Math.min(3,(mi.restH-mi.restA)*.35))],
+  ['Away travel',-travel(g)],['Quarterbacks',QBV[mi.qbH]-QBV[mi.qbA]],['Other injuries',(-mi.injH)-(-mi.injA)],['Motivation',mi.motH-mi.motA],['Your rating tweaks',mi.adjH-mi.adjA]);
+ let mH=parts.reduce((s,p)=>s+p[1],0);
+ // weather (outdoors only)
+ let wx=0;if(!dome){wx-=Math.max(0,mi.wind-10)*.35;if(mi.temp<25)wx-=1.5;else if(mi.temp<35)wx-=.6;wx-={none:0,rain:-1.8,snow:-2.8}[mi.precip]||0}else wx+=.6;
+ const base=slateBase()/2,ptsH=A&&H?base+sh*(H.off-A.def)+mi.hfa/2:base,ptsA=A&&H?base+sh*(A.off-H.def)-mi.hfa/2:base;
+ tparts.push(['Home offense vs away defense',ptsH],['Away offense vs home defense',ptsA],['Quarterbacks',(QBV[mi.qbH]+QBV[mi.qbA])*.6],['Other injuries',-(mi.injH+mi.injA)*.5],[dome?'Indoors':'Weather',wx]);
+ let mT=tparts.reduce((s,p)=>s+p[1],0);
+ if(!dome&&mi.wind>15)mH*=1-Math.min(.15,(mi.wind-15)*.01);
+ const w=mi.w/100,mkM=g.s!=null?-g.s:mH,mkT=g.t??mT;
+ const bM=w*mH+(1-w)*mkM,bT=w*mT+(1-w)*mkT;
+ const sd=calSD(g)+(mi.unc==='high'?1.3:mi.unc==='low'?-.7:0)+(mi.qbA!=='starter'||mi.qbH!=='starter'?.5:0),tsd=mi.unc==='high'?11:mi.unc==='low'?9.3:10.2;
+ return {mi,mH,mT,bM,bT,sd,tsd,parts,tparts,dome,mkM,mkT,known:!!(A&&H)}}
+const wM=m=>{const a=Math.abs(m);return a===0?.06:a===3?2.3:a===7?1.7:[4,6,10].includes(a)?1.25:a===14?1.3:a===1||a===2?.85:1};
+function mDist(mu,sd=13.5){const d=[];let z=0;for(let m=-70;m<=70;m++){const p=Math.exp(-((m-mu)**2)/(2*sd*sd))*wM(m);d.push([m,p]);z+=p}return d.map(([m,p])=>[m,p/z])}
+function tDist(T,sd=10){const d=[];let z=0;for(let t=0;t<=120;t++){const p=Math.exp(-((t-T)**2)/(2*sd*sd));d.push([t,p]);z+=p}return d.map(([t,p])=>[t,p/z])}
+// Monte Carlo: 20,000 simulated games with a fixed seed so numbers stay steady
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const SIMC=new Map(),NSIM=20000;
+function simulate(g){const M=model(g),key=JSON.stringify([M.bM,M.bT,M.sd,M.tsd]);if(SIMC.has(key))return SIMC.get(key);
+ const md=mDist(M.bM,M.sd),cdf=[];let c=0;for(const [m,p] of md){c+=p;cdf.push([m,c])}
+ const r=rng(12345),ms=new Int16Array(NSIM),ts=new Int16Array(NSIM),eAbs=md.reduce((s,[m,p])=>s+Math.abs(m)*p,0);
+ for(let i=0;i<NSIM;i++){const u=r();let lo=0,hi=cdf.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(cdf[mid][1]<u)lo=mid+1;else hi=mid}
+  const m=cdf[lo][0];const z=Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(2*Math.PI*r());
+  // blowouts run a bit higher-scoring: small link between margin size and total
+  let t=Math.round(M.bT+z*M.tsd+(Math.abs(m)-eAbs)*.12);if(t<Math.abs(m))t=Math.abs(m);if((t+m)%2)t+=(r()<.5&&t>Math.abs(m))?-1:1;ms[i]=m;ts[i]=t}
+ const out={ms,ts,M};SIMC.set(key,out);if(SIMC.size>60)SIMC.delete(SIMC.keys().next().value);return out}
+const probsSim=(S2,fn)=>{let w=0,pu=0;for(let i=0;i<NSIM;i++){const r=fn(S2.ms[i],S2.ts[i]);if(r>0)w++;else if(r===0)pu++}return {w:w/NSIM,pu:pu/NSIM,l:1-(w+pu)/NSIM}};
+const probs=(dist,fn)=>{let w=0,pu=0;for(const [x,p] of dist){const r=fn(x);if(r>0)w+=p;else if(r===0)pu+=p}return {w,pu,l:1-w-pu}};
+const ev=(pr,o)=>pr.w*(dec(o)-1)-pr.l;
+const win$=(st,o)=>st*(dec(o)-1);
+const SIM={i:-1,a:0,h:0,stake:22,touched:false};
+const pr$=n=>'$'+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function gLine(g){return g.s==null?'No spread':(g.s<0?esc(g.h)+' '+g.s:g.s>0?esc(g.a)+' '+(-g.s):'Pick\'em')}
+function bestTag(g){try{const bs=betsFor(g).filter(b=>b.price!=null).map(b=>[b,ev(b.pr,b.price),verdict(b)]).sort((x,y)=>y[1]-x[1]);
+ const top=bs.find(x=>x[2][0]==='vbet')||bs.find(x=>x[2][0]==='vlean');if(!top)return `<div class="vd vpass" style="margin-top:8px"><b>No edge</b> found</div>`;
+ const [b,e,v]=top;return `<div class="vd ${v[0]}" style="margin-top:8px"><b>${v[0]==='vbet'?'Model likes':v[1]}</b> ${esc(b.pick)} (+${(e*100).toFixed(1)}%)</div>`}catch(_){return''}}
+function drawGames(){
+ $('gcards').innerHTML=S.slate.length?S.slate.map((g,i)=>`<a class="gcard" href="#game-${i}">
+  <div class="when">${esc(g.k||'')}</div>
+  <div class="tm"><span>${esc(g.a||'Away')}</span><span>${g.mla!=null?esc(fmtLine(g.mla)):''}</span></div>
+  <div class="tm"><span>at ${esc(g.h||'Home')}</span><span>${g.mlh!=null?esc(fmtLine(g.mlh)):''}</span></div>
+  <div class="meta"><span>${gLine(g)} · Total ${g.t??'-'}</span><span class="go">See bets</span></div>${bestTag(g)}</a>`).join('')
+  :'<p class="mut">No games yet. Add them in Slate and teasers.</p>'}
+function projScore(g){const M=model(g),mu=M.bM,T=M.bT;let h=Math.round((T+mu)/2);return {h:Math.max(0,h),a:Math.max(0,Math.round(T-h))}}
+function openGame(i){if(SIM.i!==i){const p=projScore(S.slate[i]);Object.assign(SIM,{i,a:p.a,h:p.h,touched:false})}drawGame()}
+function sample(dist){let r=Math.random();for(const [x,p] of dist){if((r-=p)<=0)return x}return dist[dist.length-1][0]}
+function playOut(){const g=S.slate[SIM.i],S2=simulate(g);for(let k=0;k<50;k++){const j=Math.floor(Math.random()*NSIM),m=S2.ms[j],T=S2.ts[j],h=(T+m)/2,a=(T-m)/2;if(h>=0&&a>=0&&h!==1&&a!==1){SIM.h=h;SIM.a=a;SIM.touched=true;return}}}
+function playOutOld(){const g=S.slate[SIM.i];const md=mDist(-(g.s??0)),td=tDist(g.t??44);
+ for(let k=0;k<50;k++){const m=sample(md);let T=sample(td);if((T+m)%2)T+=1;const h=(T+m)/2,a=(T-m)/2;
+  if(h>=0&&a>=0&&h!==1&&a!==1){SIM.h=h;SIM.a=a;SIM.touched=true;return}}}
+function betsFor(g){
+ const out=[],S2=simulate(g),spP=g.spP??-110,toP=g.toP??-110,P=fn=>probsSim(S2,fn);
+ if(g.s!=null){const L=g.s;
+  out.push({grp:'spread',side:'h',pick:`${g.h} ${fmtLine(L)}`,price:spP,line:L,
+   need:L<0?`${g.h} must win by ${Math.floor(-L)+1} or more${L%1?'':` (by exactly ${-L} is a push)`}.`:L>0?`${g.h} must win, or lose by ${Math.ceil(L)-1} or less${L%1?'':` (by exactly ${L} is a push)`}.`:`${g.h} must win.`,
+   res:(a,h)=>Math.sign(h-a+L),pr:P(m=>Math.sign(m+L))});
+  out.push({grp:'spread',side:'a',pick:`${g.a} ${fmtLine(-L)}`,price:spP,line:-L,
+   need:L>0?`${g.a} must win by ${Math.floor(L)+1} or more${L%1?'':` (by exactly ${L} is a push)`}.`:L<0?`${g.a} must win, or lose by ${Math.ceil(-L)-1} or less${L%1?'':` (by exactly ${-L} is a push)`}.`:`${g.a} must win.`,
+   res:(a,h)=>Math.sign(a-h-L),pr:P(m=>Math.sign(-m-L))})}
+ if(g.t!=null){const T=g.t;
+  out.push({grp:'total',pick:`Over ${T}`,price:toP,line:T,need:`Both teams together score ${Math.floor(T)+1} or more points.`,res:(a,h)=>Math.sign(a+h-T),pr:P((m,t)=>Math.sign(t-T))});
+  out.push({grp:'total',pick:`Under ${T}`,price:toP,line:T,need:`Both teams together score ${Math.ceil(T)-1} or fewer points.`,res:(a,h)=>Math.sign(T-a-h),pr:P((m,t)=>Math.sign(T-t))})}
+ if(g.mla!=null&&g.mlh!=null){
+  out.push({grp:'ml',pick:`${g.a} to win`,price:g.mla,need:`${g.a} just has to win the game.`,res:(a,h)=>Math.sign(a-h),pr:P(m=>Math.sign(-m))});
+  out.push({grp:'ml',pick:`${g.h} to win`,price:g.mlh,need:`${g.h} just has to win the game.`,res:(a,h)=>Math.sign(h-a),pr:P(m=>Math.sign(m))})}
+ if(g.s!=null){const L=g.s;
+  for(const [tm,l,sgn] of [[g.a,-L+6,-1],[g.h,L+6,1]])
+   out.push({grp:'teaser',pick:`${tm} ${fmtLine(l)}`,price:null,line:l,need:`Teased 6 points from ${fmtLine(l-6)}. ${tm} must ${l>0?`win or lose by less than ${l}`:`win by more than ${-l}`}. You need a second team that also covers.`,
+    res:(a,h)=>Math.sign(sgn*(h-a)+l),pr:P(m=>Math.sign(sgn*m+l)),wong:(l-6>=1.5&&l-6<=2.5)||(l-6<=-7.5&&l-6>=-8.5)})}
+ return out}
+const GRP={spread:['Spread','spread','Bet on the score difference. The favorite has to win by more than the spread; the underdog can lose by less and still win.'],
+ total:['Total (over/under)','total','Bet on combined points, no matter who wins.'],
+ ml:['Moneyline','moneyline','Pick the winner. Favorites risk more to win less; underdogs pay more.'],
+ teaser:['Teaser leg','teaser','Each spread moved 6 points your way, but it only works paired with another game. Teaser legs never win alone.']};
+function verdict(b){if(b.price==null){const be=Math.sqrt(1/dec(S.tp));const e=b.pr.w-be;return e>.02?['vbet','Strong teaser leg',`Wins ${pct(b.pr.w)} vs ${pct(be)} needed`]:e>0?['vlean','Playable leg',`Just above the ${pct(be)} needed`]:['vpass','Weak leg',`Needs ${pct(be)}`]}
+ const e=ev(b.pr,b.price),bb=dec(b.price)-1,k=Math.max(0,(bb*b.pr.w-b.pr.l)/bb)/4,units=cfg.unit?Math.min(3,k*100/cfg.unit):0;
+ if(b.price>=300&&e>.01)return ['vlean','Long shot',`Model shows +${(e*100).toFixed(1)}%, but edges on big underdogs are the least reliable. Small bet only, if any`];
+ return e>.03?['vbet','Bet',`Edge +${(e*100).toFixed(1)}%. Suggested size: ${units.toFixed(1)} units (${money(units*cfg.roll*cfg.unit/100)})`]:e>.01?['vlean','Lean',`Edge +${(e*100).toFixed(1)}%. Small bet at most, or wait for a better number`]:['vpass','Pass',e>0?`Edge only +${(e*100).toFixed(1)}%, too thin`:`Costs ${(-e*100).toFixed(1)}% on average`]}
+function betCard(b,k){const a=SIM.a,h=SIM.h,r=b.res(a,h),st=SIM.stake;
+ const cls=r>0?'win':r<0?'loss':'push',lbl=r>0?'Wins':r<0?'Loses':'Push',
+  money=b.price==null?'':r>0?`You'd collect ${pr$(st+win$(st,b.price))}`:r<0?`You'd lose ${pr$(st)}`:`You'd get your ${pr$(st)} back`;
+ const e=b.price==null?null:ev(b.pr,b.price);
+ return `<div class="bet ${cls}">
+  <span class="badge ${cls}">${lbl} at ${a}–${h}</span>
+  <div class="pick">${esc(b.pick)}${b.price!=null?` <span class="mut" style="font-family:Inter;font-size:15px">${esc(fmtLine(b.price))}</span>`:''}</div>
+  <div class="need">${esc(b.need)}</div>
+  ${b.price!=null?`<div class="pay">Risk ${pr$(st)} to win ${pr$(win$(st,b.price))}. ${money}.</div>`:`<div class="pay">${b.wong?'<span class="tag">Fits teaser rules</span>':'Does not cross both 3 and 7.'}</div>`}
+  <div class="chance"><div class="bar"><i style="width:${(b.pr.w*100).toFixed(1)}%"></i></div><span>Wins ${pct(b.pr.w)}${b.pr.pu>.005?` · push ${pct(b.pr.pu)}`:''}</span></div>
+  ${e!=null?`<div class="pay">Over many bets: ${e>=0?'+':'−'}${pr$(Math.abs(e*st))} per ${pr$(st)} bet</div>`:''}
+  ${(v=>`<div class="vd ${v[0]}"><b>${v[1]}</b> ${esc(v[2])}</div>`)(verdict(b))}
+  <button class="ghost lg" data-log="${k}">Log this bet</button></div>`}
+const f1=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1);
+const sideTxt=(g,m)=>Math.abs(m)<.25?'Even':(m>0?g.h:g.a)+' by '+Math.abs(m).toFixed(1);
+function sel(id,k,val,opts){return `<select id="${id}" data-mi="${k}">${opts.map(([v,l])=>`<option value="${v}"${String(val)===String(v)?' selected':''}>${l}</option>`).join('')}</select>`}
+function inp(id,k,val,step=1,extra=''){return `<input id="${id}" data-mi="${k}" type="number" step="${step}" value="${val}" ${extra}>`}
+function modelPanel(g){const M=model(g),mi=M.mi,A=rating(g.a),H=rating(g.h);
+ const mx=Math.max(4,...M.parts.map(p=>Math.abs(p[1])));
+ const bars=M.parts.filter(p=>Math.abs(p[1])>=.05).map(([l,v])=>`<span>${esc(l)}</span><div class="dv"><i style="${v>=0?'left:50%':'right:50%'};width:${Math.abs(v)/mx*50}%"></i></div><span>${f1(v)}</span>`).join('');
+ const qbOpt=[['starter','Starter'],['backup','Backup, decent (−3)'],['out','Star starter out (−5.5)'],['third','Third string (−8)']];
+ const qn=t=>QBNEWS[t]?`<div class="mut">News: ${esc(QBNEWS[t][1])}</div>`:'';
+ return `<div class="bgroup"><h3 data-t="model">What the model expects</h3>
+ ${M.known?'':'<p class="note">One of these team names is not in the stats table, so team strength is left out. Use the team nicknames, e.g. "Bills".</p>'}
+ <div class="mgrid">
+  <div class="card"><div class="mut">Model alone</div><div class="big">${esc(sideTxt(g,M.mH))}</div><div class="mut">Total ${M.mT.toFixed(1)}</div></div>
+  <div class="card"><div class="mut">Market (betting line)</div><div class="big">${esc(sideTxt(g,M.mkM))}</div><div class="mut">Total ${M.mkT}</div></div>
+  <div class="card hl"><div class="mut">Blend used for bets (${mi.w}% model)</div><div class="big">${esc(sideTxt(g,M.bM))}</div><div class="mut">Total ${M.bT.toFixed(1)}</div></div>
+ </div>
+ <h3 style="margin-top:18px;font-size:17px">Why: points toward ${esc(g.h)} (right) or ${esc(g.a)} (left)</h3>
+ <div class="dbars">${bars||'<span class="mut">All factors even.</span>'}</div>
+ <details class="edit" id="mInputs"><summary>Change model inputs</summary>
+  <h4>Team strength</h4>
+  <p class="mut">${A?`${esc(g.a)}: ${A.ppg.toFixed(1)} scored, ${A.pa.toFixed(1)} allowed per game.`:''} ${H?`${esc(g.h)}: ${H.ppg.toFixed(1)} scored, ${H.pa.toFixed(1)} allowed per game.`:''}</p>
+  <div class="row">
+   <div><label for="miTrust" data-t="trust">Trust in season stats (%)</label>${inp('miTrust','trust',mi.trust,5,'min="0" max="100"')}</div>
+   <div><label for="miAdjA" data-t="adj">${esc(g.a)} rating tweak (pts)</label>${inp('miAdjA','adjA',mi.adjA,.5)}</div>
+   <div><label for="miAdjH" data-t="adj">${esc(g.h)} rating tweak (pts)</label>${inp('miAdjH','adjH',mi.adjH,.5)}</div>
+  </div>
+  <h4>Quarterbacks and injuries</h4>
+  <div class="row">
+   <div><label for="miQbA" data-t="qb">${esc(g.a)} QB</label>${sel('miQbA','qbA',mi.qbA,qbOpt)}${qn(g.a)}</div>
+   <div><label for="miQbH" data-t="qb">${esc(g.h)} QB</label>${sel('miQbH','qbH',mi.qbH,qbOpt)}${qn(g.h)}</div>
+   <div><label for="miInjA" data-t="inj">${esc(g.a)} other injuries (pts)</label>${inp('miInjA','injA',mi.injA,.5,'min="0"')}</div>
+   <div><label for="miInjH" data-t="inj">${esc(g.h)} other injuries (pts)</label>${inp('miInjH','injH',mi.injH,.5,'min="0"')}</div>
+  </div>
+  <h4>Situation</h4>
+  <div class="row">
+   <div><label for="miHfa" data-t="hfa">Home field (pts)</label>${inp('miHfa','hfa',mi.hfa,.1)}</div>
+   <div><label for="miRestA" data-t="rest">${esc(g.a)} rest days</label>${inp('miRestA','restA',mi.restA,1,'min="3" max="21"')}</div>
+   <div><label for="miRestH" data-t="rest">${esc(g.h)} rest days</label>${inp('miRestH','restH',mi.restH,1,'min="3" max="21"')}</div>
+   <div><label for="miMotA" data-t="mot">${esc(g.a)} motivation (pts)</label>${inp('miMotA','motA',mi.motA,.5)}</div>
+   <div><label for="miMotH" data-t="mot">${esc(g.h)} motivation (pts)</label>${inp('miMotH','motH',mi.motH,.5)}</div>
+  </div>
+  <p class="mut">Travel is worked out for you: ${travel(g)?`${esc(g.a)} lose ${(-travel(g)).toFixed(1)} for crossing time zones.`:'no adjustment for this game.'}</p>
+  <h4>Weather ${M.dome?'(indoors, so weather is ignored)':''}</h4>
+  <div class="row">
+   <div><label for="miWind" data-t="wind">Wind (mph)</label>${inp('miWind','wind',mi.wind,1,'min="0"'+(M.dome?' disabled':''))}</div>
+   <div><label for="miTemp" data-t="temp">Temperature (°F)</label>${inp('miTemp','temp',mi.temp,1,M.dome?'disabled':'')}</div>
+   <div><label for="miPrecip" data-t="precip">Rain or snow</label>${sel('miPrecip','precip',mi.precip,[['none','None'],['rain','Rain'],['snow','Snow']])}</div>
+  </div>
+  <h4>Model settings</h4>
+  <div class="row">
+   <div><label for="miW" data-t="blend">Weight on model vs market (%)</label>${inp('miW','w',mi.w,5,'min="0" max="100"')}</div>
+   <div><label for="miUnc" data-t="unc">How unpredictable</label>${sel('miUnc','unc',mi.unc,[['low','Low'],['normal','Normal'],['high','High']])}</div>
+  </div>
+  <div style="margin:14px 0"><button class="ghost" id="miReset">Reset this game's inputs</button></div>
+ </details></div>`}
+function drawGame(){const g=S.slate[SIM.i];if(!g)return;const i=SIM.i,bs=betsFor(g);
+ const prev=i>0?`<a href="#game-${i-1}">‹ ${esc(S.slate[i-1].a)} at ${esc(S.slate[i-1].h)}</a>`:'<span></span>',
+  next=i<S.slate.length-1?`<a href="#game-${i+1}">${esc(S.slate[i+1].a)} at ${esc(S.slate[i+1].h)} ›</a>`:'<span></span>';
+ const m=SIM.h-SIM.a,tot=SIM.h+SIM.a;
+ $('gview').innerHTML=`<div class="gnav"><a href="#games">‹ All games</a></div>
+ <h2>${esc(g.a)} at ${esc(g.h)}</h2>
+ <p class="mut">${esc(g.k||'')} · ${gLine(g)} · Total ${g.t??'-'}</p>
+ <div class="board">
+  <div class="sides">
+   ${['a','h'].map((s,n)=>`${n?'<div class="at">at</div>':''}<div class="side"><div class="nm">${esc(s==='a'?g.a:g.h)}</div><div class="hm">${s==='a'?'Away':'Home'}</div>
+    <div class="score" aria-live="polite">${SIM[s]}</div>
+    <div class="step"><button data-sc="${s}" data-d="-1" aria-label="Minus 1">−1</button><button data-sc="${s}" data-d="3" aria-label="Field goal, plus 3">+3</button><button data-sc="${s}" data-d="7" aria-label="Touchdown, plus 7">+7</button></div></div>`).join('')}
+  </div>
+  <div class="sum">${m===0?'Tied':esc(m>0?g.h:g.a)+' win by '+Math.abs(m)} · ${tot} total points${SIM.touched?'':' · projected from the betting line'}</div>
+  <div class="acts"><button class="pyl" id="play">Play it out</button><button class="ghost" style="color:var(--chalk);border-color:rgba(255,255,255,.4)" id="reset">Reset to projected</button></div>
+ </div>
+ ${modelPanel(g)}
+ <div class="bgroup"><h3>Your bet size</h3><div class="chips" id="chips">${[11,22,55,110].map(v=>`<button aria-pressed="${SIM.stake===v}" data-st="${v}">$${v}</button>`).join('')}
+  <input id="stakeIn" type="number" min="1" step="1" value="${SIM.stake}" aria-label="Custom bet size" style="width:110px"></div>
+  <p class="mut" style="margin-top:6px">At −110, $11 wins $10 and $110 wins $100.</p></div>
+ ${Object.entries(GRP).map(([k,[t,tip,d]])=>{const list=bs.map((b,n)=>[b,n]).filter(([b])=>b.grp===k);if(!list.length)return'';
+  return `<div class="bgroup"><h3 data-t="${tip}">${t}</h3><p>${d}</p><div class="bets">${list.map(([b,n])=>betCard(b,n)).join('')}</div></div>`}).join('')}
+ <p class="note" style="margin-top:22px">Win chances come from 20,000 simulated games using the model above, blended with the betting market. Markets are very hard to beat, so treat "Bet" as a starting point and double-check injuries and weather before you go to the window.</p>
+ <details class="edit"><summary>Edit this game's lines</summary>
+  <div class="row" style="padding-bottom:14px">
+   <div><label for="eS">${esc(g.h)} spread</label><input id="eS" data-e="s" type="number" step="0.5" value="${g.s??''}"></div>
+   <div><label for="eSP">Spread price</label><input id="eSP" data-e="spP" type="number" value="${g.spP??-110}"></div>
+   <div><label for="eT">Total</label><input id="eT" data-e="t" type="number" step="0.5" value="${g.t??''}"></div>
+   <div><label for="eTP">Total price</label><input id="eTP" data-e="toP" type="number" value="${g.toP??-110}"></div>
+   <div><label for="eMA">${esc(g.a)} moneyline</label><input id="eMA" data-e="mla" type="number" value="${g.mla??''}"></div>
+   <div><label for="eMH">${esc(g.h)} moneyline</label><input id="eMH" data-e="mlh" type="number" value="${g.mlh??''}"></div>
+  </div></details>
+ <div class="gnav" style="margin-top:22px">${prev}${next}</div>`;
+ drawLegsOnly()}
+const drawLegsOnly=()=>{};
+$('gview').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.sc){const s=t.dataset.sc;SIM[s]=Math.max(0,SIM[s]+ +t.dataset.d);SIM.touched=true;drawGame()}
+ else if(t.id==='play'){playOut();drawGame()}
+ else if(t.id==='miReset'){const g=S.slate[SIM.i];delete g.mi;save();snap();const p=projScore(g);if(!SIM.touched){SIM.a=p.a;SIM.h=p.h}drawGame();const d=$('mInputs');if(d)d.open=true}
+ else if(t.id==='reset'){const p=projScore(S.slate[SIM.i]);SIM.a=p.a;SIM.h=p.h;SIM.touched=false;drawGame()}
+ else if(t.dataset.st){SIM.stake=+t.dataset.st;drawGame()}
+ else if(t.dataset.log!=null){const g=S.slate[SIM.i],b=betsFor(g)[+t.dataset.log];
+  $('fBet').value=b.pick+(b.grp==='total'?` (${g.a} at ${g.h})`:'');$('fType').value={spread:'Spread',total:'Total',ml:'Moneyline',teaser:'Teaser'}[b.grp];
+  $('fOdds').value=b.price??S.tp;$('fStake').value=SIM.stake;$('fLine').value=b.line??'';$('fClose').value='';location.hash='#bank';setTimeout(()=>$('fBet').focus(),50)}});
+$('gview').addEventListener('change',e=>{const mk=e.target.dataset.mi;if(mk){const g=S.slate[SIM.i];g.mi={...(g.mi||{})};
+  g.mi[mk]=e.target.tagName==='SELECT'?e.target.value:(num(e.target.value)??0);save();snap();if(!SIM.touched){const p=projScore(g);SIM.a=p.a;SIM.h=p.h}
+  const y=window.scrollY;drawGame();const d=$('mInputs');if(d)d.open=true;const el=$(e.target.id);el&&el.focus({preventScroll:true});try{window.scrollTo(0,y)}catch(_){};return}
+ const k=e.target.dataset.e;if(k){const g=S.slate[SIM.i];push();g[k]=num(e.target.value);S.sample=false;save();drawSlate();snap();
+  drawGame();const d=$("gview").querySelector("details");if(d)d.open=true}
+ else if(e.target.id==='stakeIn'){SIM.stake=Math.max(1,num(e.target.value)??22);drawGame()}});
+
+// ---------- tips ----------
+const G={
+ spread:['Spread','A head start given to the underdog to even things up. Bills −3 means the Bills must win by more than 3 for a Bills bet to win. Bears +3 means a Bears bet wins if they win or lose by less than 3.'],
+ homespread:['Home spread','The spread for the home team (the second team listed). A minus number means the home team is favored by that many points; a plus number means they are the underdog.'],
+ total:['Total (over/under)','The combined points both teams score. You bet whether the final total ends up over or under the number. Lower totals mean lower-scoring games are expected.'],
+ moneyline:['Moneyline','A bet on who wins the game outright, no points involved. Favorites pay less than you risk; underdogs pay more.'],
+ price:['Price (odds)','How much you win. −110 means risk $110 to win $100. +150 means risk $100 to win $150. Minus = you risk more than you win; plus = you win more than you risk.'],
+ otherside:['Other side\'s price','The price on the opposite bet, for example the other team or the under. Comparing both sides shows how much the book is charging.'],
+ winchance:['Your win chance','Your honest guess of how often this bet wins, in percent. If you have no real reason to think it beats the market, leave it blank. That is usually the right answer.'],
+ breakeven:['Break-even','How often this bet must win just to not lose money over time. At −110 that is 52.4%: you have to win 11 of every 21 bets to tie.'],
+ fair:['No-vig fair chance','The market\'s true estimate of how likely this side is to win, once the book\'s cut is removed. If your win chance is higher than the break-even, you have an edge.'],
+ vig:['Vig, juice or book\'s cut','The fee built into the prices. On a −110/−110 game it is about 4.5%. Lower is better for you, and Circa is one of the lowest.'],
+ key:['Key numbers','Final margins that happen far more than others because touchdowns are worth 7 and field goals 3. About 15% of games end with a 3-point margin and 9% with 7. Getting the good side of 3 or 7 matters a lot.'],
+ push:['Push','A tie against the spread or total. Your bet is refunded. Example: you bet Bills −3 and they win by exactly 3.'],
+ teaser:['Teaser','A bet on two or more teams where you move each spread 6 points in your favor, but every team must cover. Bears +3 becomes Bears +9. It pays less than a normal parlay, around −120 for two teams.'],
+ leg:['Leg','One team or bet inside a teaser or parlay. Every leg must win for the ticket to win.'],
+ flags:['Flags','"On 3" or "On 7" means the spread sits on a key number. "Tease" means that team fits the teaser rules.'],
+ road:['Road team','The away team (listed first). Road underdogs have historically been the best teaser legs.'],
+ parlay:['Parlay','Several bets on one ticket. All must win, and the payout grows with each bet. It is fun but costly: each extra leg adds the book\'s cut again.'],
+ pays:['Pays','What the whole ticket pays, as an American price. +264 means a $100 bet wins $264.'],
+ legwin:['Each leg must win','How often each leg has to win for the ticket to break even. Compare it with how often you really think each one wins.'],
+ bankroll:['Bankroll','The total money you set aside for betting on this trip. Pick an amount you can afford to lose completely, and don\'t add to it.'],
+ unit:['Unit','Your standard bet size, a small slice of your bankroll, usually 1 to 2%. Betting the same unit every time stops one bad game from wiping you out.'],
+ net:['Net','How much you are up or down on the bets you have marked as settled.'],
+ types:['Bet types','Spread, total and moneyline are single bets on one game. Teasers and parlays combine games. Props are bets on players or events inside a game. Futures are bets on the season, like who wins the Super Bowl.'],
+ risk:['Risk','The amount you hand over at the window, which is the most you can lose on that ticket.'],
+ line:['Line','The spread or total number on your ticket, for example −2.5. Write it down because it can change after you bet.'],
+ close:['Closing line','The final line right before kickoff, which is the market\'s best guess. If you got a better number than the close (say you took Bills −2.5 and it closed −3.5), you made a good bet, even if it lost.'],
+ result:['Result','Mark each ticket Win, Loss or Push once the game ends so the app can tally your bankroll.'],
+ pl:['P/L','Profit or loss on that ticket.'],
+ model:['The prediction model','It builds its own line from each team\'s points scored and allowed this season, then adjusts for home field, rest, travel, quarterbacks, injuries, motivation and weather. That line is blended with the betting market, and 20,000 games are simulated to get each bet\'s win chance.'],
+ trust:['Trust in season stats','How much of each team\'s season scoring margin to believe. 13 games is a small sample and luck evens out, so 60 to 70% is sensible. Lower it if a team\'s roster has changed a lot.'],
+ adj:['Rating tweak','Your own adjustment in points, for things the stats miss, like a team playing much better lately. +2 makes that team 2 points better.'],
+ qb:['Quarterback','The most important player. A good backup costs about 3 points, losing a star costs about 5 to 6, and a third-stringer about 8. Some are pre-filled from this week\'s news, so check before kickoff.'],
+ inj:['Other injuries','Points lost to injuries besides the QB. Rough guide: star receiver or pass rusher 1 to 1.5, starting offensive lineman 0.5, several starters out 2 to 3.'],
+ hfa:['Home field','The points a team gains from playing at home. It has shrunk to about 1.5 to 2 in recent seasons.'],
+ rest:['Rest days','Days since each team\'s last game. Normal is 7. Coming off a bye is about 14; a Thursday game after Sunday is 4. Each extra day is worth about a third of a point.'],
+ mot:['Motivation','Points for playoff stakes or lack of them. A team fighting for a playoff spot against one that has given up might get +1 to +2.'],
+ wind:['Wind','Wind over about 15 mph hurts passing and kicking, which lowers scoring. Look up the forecast for outdoor games.'],
+ temp:['Temperature','Very cold games (below about 30°F) tend to be a little lower scoring.'],
+ precip:['Rain or snow','Wet balls and slippery fields mean fewer points, snow more than rain.'],
+ blend:['Model vs market weight','How much to trust this model compared with the betting line. The market reflects millions in sharp money, so 30 to 50% is wise. At 0% every bet just mirrors the market.'],
+ unc:['How unpredictable','Raise it for games with lots of unknowns, like a backup QB, bad weather or late injury news. It spreads out the range of outcomes.'],
+ favorite:['Favorite and underdog','The favorite is expected to win and has the minus sign. The underdog is expected to lose and has the plus sign.']
+};
+const pop=document.createElement('div');pop.id='pop';pop.setAttribute('role','tooltip');document.body.appendChild(pop);
+let popFor=null;
+function hidePop(){pop.classList.remove('on');popFor&&popFor.setAttribute('aria-expanded','false');popFor=null}
+function showPop(btn){const g=G[btn.dataset.k];if(!g)return;if(popFor===btn){hidePop();return}hidePop();
+ pop.innerHTML=`<b>${esc(g[0])}</b>${esc(g[1])}`;pop.classList.add('on');popFor=btn;btn.setAttribute('aria-expanded','true');
+ const r=btn.getBoundingClientRect(),w=pop.offsetWidth,x=Math.max(16,Math.min(r.left+scrollX-w/2+11,document.documentElement.clientWidth-w-16));
+ pop.style.left=x+'px';pop.style.top=(r.bottom+scrollY+8)+'px'}
+function addTips(root){root.querySelectorAll('[data-t]:not([data-tipped])').forEach(el=>{el.dataset.tipped=1;
+ const b=document.createElement('button');b.type='button';b.className='tip';b.dataset.k=el.dataset.t;b.textContent='?';
+ b.setAttribute('aria-label','What is '+(G[el.dataset.t]?.[0]||'this')+'?');b.setAttribute('aria-expanded','false');el.appendChild(b)})}
+document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(b){e.preventDefault();e.stopPropagation();showPop(b);return}if(!e.target.closest('#pop'))hidePop()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')hidePop()});
+addEventListener('resize',hidePop);addEventListener('hashchange',hidePop);
+$('gloss').innerHTML=Object.values(G).filter((g,i,a)=>a.findIndex(x=>x[0]===g[0])===i&&!/^(Result|P\/L|Net|Flags|Pays|Each leg|Other side|Your win)/.test(g[0])).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join('');
+addTips(document);
+new MutationObserver(()=>addTips(document)).observe(document.querySelector('main'),{childList:true,subtree:true});
+
+// ---------- reload safety ----------
+const FIELDS=['cSpread','cOdds','cOther','cProb','pLegs','fBet','fType','fOdds','fStake','fLine','fClose'];
+const snap=()=>window.claude?.hot?.snapshot?.(()=>({wk:15,slate:S.slate,sample:S.sample,tp:S.tp,f:Object.fromEntries(FIELDS.map(i=>[i,$(i).value]))}));
+FIELDS.forEach(i=>$(i).addEventListener('input',()=>snap()));
+const start=d=>{if(d&&d.wk===15&&Array.isArray(d.slate)){S.slate=d.slate;S.sample=d.sample;S.tp=d.tp??S.tp;$('tPrice').value=S.tp}
+ if(d&&d.f)FIELDS.forEach(i=>{if(d.f[i]!=null)$(i).value=d.f[i]});check();parlay();drawSlate();route();snap()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
