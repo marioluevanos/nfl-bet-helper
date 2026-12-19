@@ -41,7 +41,7 @@ nav a{text-decoration:none;padding:12px;border-radius:14px;background:rgba(255,2
  nav .nd{display:none}nav .nl{font-size:12px;font-weight:600}
  nav a[aria-current=page]{background:rgba(255,255,255,.16)!important;color:#fff!important}
  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
- header.band{padding-block:20px}header h1{font-size:30px}header .nums{display:none}
+ body>header.band{padding:0;background:none}
 }
 nav a[aria-current=page]{background:var(--chalk);color:var(--turf2)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pyl);outline-offset:2px}
@@ -77,6 +77,8 @@ td input{min-height:40px;padding:6px}
 .leg{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .leg strong{font-family:Oswald,sans-serif;font-size:20px;font-weight:500}
 footer{font-size:13px;color:var(--mut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header.band{padding-block:12px}
 .tip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:22px;padding:0;margin-inline-start:6px;border-radius:50%;background:var(--pyl);color:#1a0a03;font:700 13px Inter,sans-serif;vertical-align:middle;position:relative}
 .tip::after{content:"";position:absolute;inset:-11px}
 #pop{position:absolute;z-index:50;max-width:min(320px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
@@ -142,9 +144,7 @@ details.edit h4{margin:16px 0 0;font-size:15px}
 <body>
 <header class="band">
  <div class="wrap">
-  <div class="nums" aria-hidden="true"><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>40</span><span>30</span></div>
-  <h1>Circa NFL betting helper</h1>
-  <p>New to betting? Start with <b>Games</b>, or read <b>Learn</b> first. Tap any orange <b>?</b> for a plain-English explanation.</p>
+  <h1 class="sr">NFL bet helper</h1>
   <nav id="nav" aria-label="Main">
    <a href="#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M12 5v14 M4 12h3 M17 12h3"/></svg><span class="nl">Games</span><span class="nd">Every bet on each game</span></a>
    <a href="#bank"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 10h8 M8 14h8 M8 18h5"/></svg><span class="nl">My bets</span><span class="nd">Budget and tickets you placed</span></a>
